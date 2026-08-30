@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>J.A.R.V.I.S.</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#060911">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060911;
+    --teal:#2dd4bf;
+    --violet:#7c5cff;
+    --amber:#ffb454;
+    --red:#ff5470;
+    --dim:#4a5568;
+    --text:#dfe6ee;
+    --mood:#2dd4bf;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;height:100%;
+    background:radial-gradient(ellipse at 50% 0%, #0d1420 0%, var(--bg) 60%);
+    font-family:'Rajdhani',sans-serif;
+    color:var(--text);
+    overflow:hidden;
+    touch-action:manipulation;
+    user-select:none;
+  }
+  .stage{
+    height:100vh; height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding:24px 18px 22px;
+  }
+  .topbar{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:8px;
+    font-family:'Orbitron',sans-serif;
+    font-size:10px;
+    letter-spacing:2px;
+    color:var(--dim);
+  }
+  .topbarBtns{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:flex-end;
+  }
+  .topbar .brand{ color:var(--mood); font-weight:700; letter-spacing:4px; text-shadow:0 0 12px color-mix(in srgb, var(--mood) 60%, transparent); transition:color .6s ease, text-shadow .6s ease;}
+  .memBtn{
+    background:none;border:1px solid var(--dim);color:var(--dim);
+    border-radius:14px;padding:6px 10px;font-family:'Orbitron';font-size:9px;
+    letter-spacing:1px;cursor:pointer;
+  }
+  .core-wrap{
+    position:relative;
+    width:min(72vw,300px);
+    height:min(72vw,300px);
+    display:flex;align-items:center;justify-content:center;
+  }
+  svg.rings{position:absolute;inset:0;width:100%;height:100%;}
+  .ring{fill:none;stroke-width:1.4;opacity:0.55;transform-origin:50% 50%; transition:stroke .6s ease;}
+  #ringOuter{stroke:var(--mood); animation:spin 18s linear infinite;}
+  #ringMid{stroke:var(--violet); animation:spin 12s linear infinite reverse;}
+  #ringInner{stroke:var(--amber);opacity:0.35;}
+  .thinking #ringOuter{animation-duration:2.5s;}
+  .thinking #ringMid{animation-duration:1.6s;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  .particles circle{fill:var(--mood); opacity:0;}
+  .thinking .particles circle{opacity:0.8; animation:orbit 1.4s linear infinite;}
+  @keyframes orbit{from{transform:rotate(0deg) translateX(92px);}to{transform:rotate(360deg) translateX(92px);}}
+  .core-center{
+    position:relative;width:34%;height:34%;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mood) 45%, transparent), rgba(124,92,255,0.15) 60%, transparent 80%);
+    box-shadow:0 0 40px color-mix(in srgb, var(--mood) 40%, transparent), inset 0 0 30px rgba(124,92,255,0.2);
+    display:flex;align-items:center;justify-content:center;
+    transition:box-shadow .4s ease, background .4s ease;
+  }
+  .core-dot{width:10px;height:10px;border-radius:50%;background:var(--mood);box-shadow:0 0 14px 5px color-mix(in srgb, var(--mood) 70%, transparent); transition:background .4s ease;}
+  .status{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;margin-top:20px;color:var(--mood);text-align:center;min-height:16px; transition:color .4s ease;}
+  .moodTag{font-size:10px;letter-spacing:2px;color:var(--dim);margin-top:4px;font-family:'Orbitron';}
+  .transcript{max-width:520px;text-align:center;font-size:16px;line-height:1.5;color:var(--text);min-height:60px;padding:0 6px;}
+  .transcript .user{color:var(--amber);}
+  .transcript .ai{color:var(--text);}
+  .controls{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;}
+  .mic-btn{
+    width:80px;height:80px;border-radius:50%;
+    border:1px solid var(--mood);background:color-mix(in srgb, var(--mood) 10%, transparent);
+    color:var(--mood);font-size:28px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .2s ease;
+  }
+  .mic-btn.active{background:color-mix(in srgb, var(--mood) 25%, transparent); box-shadow:0 0 26px color-mix(in srgb, var(--mood) 55%, transparent);}
+  .mic-btn:active{transform:scale(0.94);}
+  .hint{font-size:11px;letter-spacing:1px;color:var(--dim);text-align:center;}
+  .panel{position:fixed;inset:0;background:rgba(6,9,17,0.95);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10;}
+  .panel.hidden{display:none;}
+  .card{max-width:380px;width:100%;border:1px solid rgba(45,212,191,0.3);border-radius:12px;padding:26px 22px;background:linear-gradient(180deg, rgba(20,26,38,0.9), rgba(10,14,22,0.9));}
+  .card h2{font-family:'Orbitron',sans-serif;font-size:14px;letter-spacing:2px;color:var(--teal);margin:0 0 14px;}
+  .card p{font-size:14px;line-height:1.6;color:var(--text);margin:0 0 16px;}
+  .card .small{font-size:11px;color:var(--dim);margin-top:12px;}
+  .btn{width:100%;padding:13px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--teal),var(--violet));color:#04070c;font-family:'Orbitron',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;cursor:pointer;}
+  .btn:disabled{opacity:0.4;}
+  .denied{color:var(--red) !important;}
+  input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.04);color:var(--text);font-family:'Rajdhani';font-size:15px;margin-bottom:14px;}
+  .memPanel{position:fixed;inset:0;background:rgba(6,9,17,0.97);z-index:9;display:flex;flex-direction:column;padding:20px;transform:translateY(100%);transition:transform .3s ease;}
+  .memPanel.open{transform:translateY(0);}
+  .memPanel h3{font-family:'Orbitron';font-size:13px;letter-spacing:2px;color:var(--teal);margin:6px 0 16px;}
+  .memList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+  .memItem{border-left:2px solid var(--dim);padding-left:12px;}
+  .memItem .t{font-size:10px;color:var(--dim);font-family:'Orbitron';}
+  .memItem .u{color:var(--amber);font-size:14px;}
+  .memItem .a{color:var(--text);font-size:14px;}
+  .closeMem{align-self:flex-end;background:none;border:1px solid var(--dim);color:var(--dim);border-radius:14px;padding:6px 14px;font-family:'Orbitron';font-size:10px;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<div class="panel" id="setupPanel">
+  <div class="card">
+    <h2>WELCOME</h2>
+    <p>Apna naam likho taaki JARVIS tumhe naam se pukaar sake.</p>
+    <input type="text" id="nameInput" placeholder="Tumhara naam">
+    <button class="btn" id="enrollBtn">START</button>
+    <div class="small" id="enrollStatus"></div>
+  </div>
+</div>
+
+<div class="panel hidden" id="voicePanel">
+  <div class="card">
+    <h2>CHOOSE VOICE</h2>
+    <p>Premium AI awaazein — sab male/deep hain. TEST dabake sunno, jo achhi lage SAVE karo.</p>
+    <select id="voiceSelect" style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.04);color:var(--text);font-family:'Rajdhani';font-size:15px;margin-bottom:14px;">
+      <option value="onyx">Onyx — Warm & Rich</option>
+      <option value="echo">Echo — Deep & Resonant</option>
+      <option value="fable">Fable — Storyteller Vibe</option>
+      <option value="nova">Nova — Bright & Friendly</option>
+      <option value="alloy">Alloy — Neutral & Professional</option>
+      <option value="shimmer">Shimmer — Soft & Melodic</option>
+    </select>
+    <button class="btn" id="testVoiceBtn" style="margin-bottom:10px;">🔊 TEST VOICE</button>
+    <button class="btn" id="saveVoiceBtn">SAVE</button>
+    <div class="small" id="voiceTestStatus" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<div class="panel hidden" id="imagePanel">
+  <div class="card" style="max-width:440px;max-height:88vh;overflow-y:auto;">
+    <h2>IMAGE</h2>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn" id="tabGenBtn" style="flex:1;">GENERATE</button>
+      <button class="btn" id="tabEditBtn" style="flex:1;opacity:0.5;">UPLOAD & EDIT</button>
+    </div>
+
+    <div id="genSection">
+      <p>Kya banana hai bata do (jaise "ek futuristic city sunset ke saath")</p>
+      <input type="text" id="imgPromptInput" placeholder="Image ka description...">
+      <button class="btn" id="genImgBtn" style="margin-bottom:12px;">✨ GENERATE</button>
+      <div id="genImgStatus" class="small"></div>
+      <div id="genImgResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div id="editSection" style="display:none;">
+      <p>Image upload karo, phir edit karo.</p>
+      <input type="file" id="imgUploadInput" accept="image/*" style="margin-bottom:14px;color:var(--text);">
+      <canvas id="editCanvas" style="max-width:100%;border-radius:8px;display:none;margin-bottom:12px;"></canvas>
+      <div id="editControls" style="display:none;">
+        <div class="small" style="margin-bottom:4px;">Brightness</div>
+        <input type="range" id="brightnessSlider" min="50" max="150" value="100" style="width:100%;margin-bottom:10px;">
+        <div class="small" style="margin-bottom:4px;">Contrast</div>
+        <input type="range" id="contrastSlider" min="50" max="150" value="100" style="width:100%;margin-bottom:10px;">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button class="btn" id="grayscaleBtn" style="flex:1;font-size:10px;">B&W</button>
+          <button class="btn" id="rotateBtn" style="flex:1;font-size:10px;">ROTATE</button>
+          <button class="btn" id="resetEditBtn" style="flex:1;font-size:10px;">RESET</button>
+        </div>
+        <button class="btn" id="downloadEditBtn">⬇ DOWNLOAD</button>
+      </div>
+    </div>
+
+    <button class="memBtn" id="closeImagePanel" style="margin-top:16px;width:100%;">BAND KARO</button>
+  </div>
+</div>
+
+<div class="memPanel" id="memPanel">
+  <button class="closeMem" id="closeMem">BAND KARO</button>
+  <h3>MEMORY CORE — SESSION LOG</h3>
+  <div class="memList" id="memList"></div>
+</div>
+
+<div class="stage">
+  <div class="topbar">
+    <span class="brand">J.A.R.V.I.S.</span>
+    <div class="topbarBtns">
+      <button class="memBtn" id="openMem">MEMORY</button>
+      <button class="memBtn" id="reEnrollBtn">RE-ENROLL</button>
+      <button class="memBtn" id="voicePickBtn">VOICE</button>
+      <button class="memBtn" id="imageBtn">IMAGE</button>
+    </div>
+  </div>
+
+  <div class="core-wrap" id="coreWrap">
+    <svg class="rings" viewBox="0 0 200 200">
+      <circle id="ringOuter" class="ring" cx="100" cy="100" r="92"/>
+      <circle id="ringMid" class="ring" cx="100" cy="100" r="72" stroke-dasharray="6 4"/>
+      <circle id="ringInner" class="ring" cx="100" cy="100" r="54"/>
+      <g class="particles" transform="translate(100,100)">
+        <circle r="3" cx="0" cy="0"/>
+        <circle r="3" cx="0" cy="0" style="animation-delay:-0.7s"/>
+        <circle r="2" cx="0" cy="0" style="animation-delay:-1.1s"/>
+      </g>
+    </svg>
+    <div class="core-center"><div class="core-dot" id="coreDot"></div></div>
+  </div>
+
+  <div class="status" id="statusText">STANDBY — SAY "JARVIS"</div>
+  <div class="moodTag" id="moodTag"></div>
+  <div class="transcript" id="transcript">Awaaz enroll karo shuru karne ke liye.</div>
+
+  <div class="controls">
+    <button class="mic-btn" id="micBtn">🎙</button>
+    <div class="hint">Tap karke bolo, ya "Jarvis" bolke wake karo</div>
+  </div>
+</div>
+
+<script>
+const nameInput = document.getElementById('nameInput');
+const enrollBtn = document.getElementById('enrollBtn');
+const enrollStatus = document.getElementById('enrollStatus');
+const setupPanel = document.getElementById('setupPanel');
+const micBtn = document.getElementById('micBtn');
+const statusText = document.getElementById('statusText');
+const moodTag = document.getElementById('moodTag');
+const transcriptEl = document.getElementById('transcript');
+const coreWrap = document.getElementById('coreWrap');
+const memPanel = document.getElementById('memPanel');
+const memList = document.getElementById('memList');
+const openMem = document.getElementById('openMem');
+const closeMem = document.getElementById('closeMem');
+const root = document.documentElement;
+
+let userName = '';
+let refPitch = null;
+let basePitch = null;
+let secretPhrase = null;
+let conversationHistory = [];
+let memoryLog = [];
+let pendingReminders = [];
+let recognition, wakeRecognition;
+
+const WAKE_LINES = [
+  "Ji bataiye.",
+  "Sunn raha hoon.",
+  "Haan, kahiye.",
+  "Batao, kya karna hai.",
+  "Main hazir hoon."
+];
+
+// ---------- persistence ----------
+async function loadAll(){
+  try{
+    const pRaw = localStorage.getItem('jarvis-voice-profile');
+    if(pRaw){
+      const d = JSON.parse(pRaw);
+      userName = d.name; secretPhrase = d.secret; refPitch = d.pitch||null; basePitch = d.pitch||null;
+      setupPanel.classList.add('hidden');
+      transcriptEl.innerHTML = `Welcome back, <span class="user">${userName}</span>.`;
+      setTimeout(startWakeListener, 1000);
+    }
+  }catch(e){}
+  try{
+    const mRaw = localStorage.getItem('jarvis-memory-log');
+    if(mRaw) memoryLog = JSON.parse(mRaw);
+  }catch(e){}
+  try{
+    const rRaw = localStorage.getItem('jarvis-reminders');
+    if(rRaw) pendingReminders = JSON.parse(rRaw);
+  }catch(e){}
+  renderMemory();
+  if(pendingReminders.length){
+    setTimeout(()=>{
+      const note = pendingReminders.map(x=>x.text).join(', ');
+      transcriptEl.innerHTML += `<br><span class="ai">Waise, tumne kaha tha: ${note}</span>`;
+      speak(`Waise, ${userName || ''}, tumne mujhse kaha tha ${note}`);
+      pendingReminders = [];
+      localStorage.setItem('jarvis-reminders', JSON.stringify(pendingReminders));
+    }, 1200);
+  }
+}
+loadAll();
+
+async function saveMemory(userText, aiText){
+  memoryLog.push({t: new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}), u:userText, a:aiText});
+  if(memoryLog.length>50) memoryLog = memoryLog.slice(-50);
+  try{ localStorage.setItem('jarvis-memory-log', JSON.stringify(memoryLog)); }catch(e){}
+  renderMemory();
+}
+function renderMemory(){
+  memList.innerHTML = memoryLog.slice().reverse().map(m=>`
+    <div class="memItem"><div class="t">${m.t}</div><div class="u">${m.u}</div><div class="a">${m.a}</div></div>
+  `).join('') || '<div class="hint">Abhi tak koi baat nahi hui.</div>';
+}
+openMem.onclick = ()=>memPanel.classList.add('open');
+
+document.getElementById('reEnrollBtn').onclick = ()=>{
+  if(wakeRecognition){ try{ wakeRecognition.onend = null; wakeRecognition.stop(); }catch(e){} }
+  localStorage.removeItem('jarvis-voice-profile');
+  refPitch = null; basePitch = null; secretPhrase = null;
+  nameInput.value = userName || '';
+  enrollStatus.textContent = '';
+  enrollBtn.disabled = false;
+  setupPanel.classList.remove('hidden');
+};
+closeMem.onclick = ()=>memPanel.classList.remove('open');
+
+// ---------- pitch/energy estimation ----------
+function estimatePitch(buffer, sampleRate){
+  const SIZE = buffer.length;
+  let rms = 0;
+  for(let i=0;i<SIZE;i++) rms += buffer[i]*buffer[i];
+  rms = Math.sqrt(rms/SIZE);
+  if(rms < 0.01) return {pitch:null, rms};
+  let r1=0,r2=SIZE-1,thres=0.2;
+  for(let i=0;i<SIZE/2;i++) if(Math.abs(buffer[i])<thres){r1=i;break;}
+  for(let i=1;i<SIZE/2;i++) if(Math.abs(buffer[SIZE-i])<thres){r2=SIZE-i;break;}
+  const trimmed = buffer.slice(r1,r2);
+  const n = trimmed.length;
+  const c = new Array(n).fill(0);
+  for(let lag=0;lag<n;lag++){ for(let i=0;i<n-lag;i++) c[lag]+=trimmed[i]*trimmed[i+lag]; }
+  let d=0; while(c[d]>c[d+1] && d<n-2) d++;
+  let maxval=-1,maxpos=-1;
+  for(let i=d;i<n;i++){ if(c[i]>maxval){maxval=c[i]; maxpos=i;} }
+  if(maxpos<=0) return {pitch:null, rms};
+  return {pitch: sampleRate/maxpos, rms};
+}
+
+async function captureVoiceSample(seconds){
+  const micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const source = audioCtx.createMediaStreamSource(micStream);
+  const analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  source.connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const pitches = []; const energies = [];
+  return new Promise(resolve=>{
+    const interval = setInterval(()=>{
+      analyser.getFloatTimeDomainData(buf);
+      const {pitch, rms} = estimatePitch(buf, audioCtx.sampleRate);
+      if(pitch && pitch>60 && pitch<400) pitches.push(pitch);
+      energies.push(rms);
+    }, 120);
+    setTimeout(()=>{
+      clearInterval(interval);
+      micStream.getTracks().forEach(t=>t.stop());
+      audioCtx.close();
+      pitches.sort((a,b)=>a-b);
+      const medPitch = pitches.length ? pitches[Math.floor(pitches.length/2)] : null;
+      const avgEnergy = energies.reduce((a,b)=>a+b,0)/(energies.length||1);
+      resolve({pitch: medPitch, energy: avgEnergy});
+    }, seconds*1000);
+  });
+}
+
+// ---------- mood -> visuals ----------
+function applyMood(pitch, energy){
+  let mood='calm', color='#2dd4bf';
+  if(!pitch){ mood='calm'; color='#2dd4bf'; }
+  else {
+    const relPitch = basePitch ? pitch/basePitch : 1;
+    if(relPitch > 1.12 && energy > 0.05){ mood='excited'; color='#ffb454'; }
+    else if(relPitch < 0.92 && energy < 0.035){ mood='serious'; color='#7c5cff'; }
+    else if(energy > 0.08){ mood='intense'; color='#ff5470'; }
+    else { mood='calm'; color='#2dd4bf'; }
+  }
+  root.style.setProperty('--mood', color);
+  moodTag.textContent = mood.toUpperCase();
+}
+
+// ---------- enrollment ----------
+enrollBtn.addEventListener('click', ()=>{
+  if(!nameInput.value.trim()){ enrollStatus.textContent = 'Pehle apna naam likho.'; return; }
+  userName = nameInput.value.trim();
+  localStorage.setItem('jarvis-voice-profile', JSON.stringify({name:userName, secret:null}));
+  setupPanel.classList.add('hidden');
+  transcriptEl.innerHTML = `Welcome, <span class="user">${userName}</span>. Ready.`;
+  startWakeListener();
+});
+
+// ---------- speech recognition ----------
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SpeechRecognitionCtor){ recognition = new SpeechRecognitionCtor(); recognition.continuous=false; recognition.interimResults=false; recognition.lang='hi-IN'; }
+
+function setStatus(txt){ statusText.textContent = txt; }
+function setThinking(on){ coreWrap.classList.toggle('thinking', on); }
+
+// best-effort mood detection only (does not gate access)
+async function detectMoodBestEffort(){
+  try{
+    const {pitch, energy} = await captureVoiceSample(1.0);
+    applyMood(pitch, energy);
+  }catch(e){ /* ignore, mood is cosmetic */ }
+}
+
+function verifyPassphrase(spoken){
+  if(!secretPhrase) return true;
+  const clean = spoken.trim().toLowerCase();
+  return clean.includes(secretPhrase) || secretPhrase.includes(clean);
+}
+
+micBtn.addEventListener('click', startListening);
+
+async function startListening(){
+  if(!recognition){ setStatus('BROWSER UNSUPPORTED'); return; }
+  if(wakeRecognition){ try{ wakeRecognition.onend = null; wakeRecognition.stop(); }catch(e){} }
+  micBtn.classList.add('active');
+  detectMoodBestEffort();
+  const line = WAKE_LINES[Math.floor(Math.random()*WAKE_LINES.length)];
+  setStatus('LISTENING...');
+  recognition.start();
+  recognition.onresult = async (event2)=>{
+    const text = event2.results[0][0].transcript;
+    transcriptEl.innerHTML = `<span class="user">${text}</span>`;
+    micBtn.classList.remove('active');
+    setStatus('THINKING...');
+    setThinking(true);
+    checkReminderIntent(text);
+    setThinking(false);
+    if(checkImageGenIntent(text)){
+      setStatus('STANDBY — SAY "JARVIS"');
+      return;
+    }
+    setThinking(true);
+    await askClaude(text, line);
+  };
+  recognition.onerror = ()=>{ micBtn.classList.remove('active'); setStatus('STANDBY — SAY "JARVIS"'); startWakeListener(); };
+  recognition.onend = ()=>{ micBtn.classList.remove('active'); };
+}
+
+function checkReminderIntent(text){
+  const lower = text.toLowerCase();
+  if(lower.includes('yaad dila') || lower.includes('remind')){
+    pendingReminders.push({text, createdAt: Date.now()});
+    try{ localStorage.setItem('jarvis-reminders', JSON.stringify(pendingReminders)); }catch(e){}
+  }
+}
+
+// ---------- adaptive style tracking ----------
+let styleHints = {hi:0, en:0};
+function trackStyle(text){
+  const hiChars = (text.match(/[\u0900-\u097F]/g)||[]).length;
+  const enChars = (text.match(/[a-zA-Z]/g)||[]).length;
+  styleHints.hi += hiChars; styleHints.en += enChars;
+}
+
+async function askClaude(userText, wakeLine){
+  trackStyle(userText);
+  conversationHistory.push({role:'user', content:userText});
+
+  // detect the LANGUAGE OF THIS SPECIFIC MESSAGE (not cumulative session stats)
+  const hiCharsNow = (userText.match(/[\u0900-\u097F]/g)||[]).length;
+  const enCharsNow = (userText.match(/[a-zA-Z]/g)||[]).length;
+  const currentLangNote = hiCharsNow > enCharsNow*1.3
+    ? 'User ne ABHI Hindi (Devanagari) mein bola hai — isi message ka jawab FLUENT, NATURAL HINDI mein do, English mein bilkul mat do.'
+    : enCharsNow > hiCharsNow*1.3
+    ? 'User ne ABHI fluent English mein bola hai — isi message ka jawab FLUENT, NATURAL ENGLISH mein do, Hindi mein mat do.'
+    : 'User ne ABHI Hinglish (Hindi+English mix) mein bola hai — isi tarah natural Hinglish mein jawab do.';
+
+  const systemPrompt = `Tum JARVIS ho — witty, sharp, confident, Tony Stark ke JARVIS jaisa personal assistant. User ka naam ${userName||'Sir'} hai. Use kabhi naam se, kabhi "Boss" bolke address karo.
+
+ZAROORI RULE (bahut sakhti se follow karo): User ne is message mein jo bhi language use ki hai, tumhara PURA jawab SIRF usi ek language mein hona chahiye — agar Hindi (Devanagari script) bola hai toh 100% Hindi mein jawab do, agar English bola hai toh 100% English mein jawab do. KABHI BHI ek hi sentence ya reply ke andar dono languages mat mix karo (na Hinglish, na code-switching) — sirf tab mix karo jab user KHUD apne is message mein dono languages mix kar raha ho. ${currentLangNote}
+
+Jawab HAMESHA chhota aur seedha rakho — 1-3 sentences, bas jo poocha gaya usi ka jawab, koi extra lecture ya list nahi jab tak specifically maanga na jaye. Fast, sharp, confident tone rakho — jaisa ek real-time assistant bolta hai, na ki ek essay likhta hai. Agar kisi fact ke baare mein poora certain nahi ho, toh chhoti si baat mein bata do ki pakka nahi hai, galat confidently mat bolo.`;
+
+  const messages = [{role:'system', content:systemPrompt}, ...conversationHistory.slice(-10)];
+  try{
+    const response = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai',
+        messages: messages,
+        max_tokens: 220
+      })
+    });
+    const data = await response.json();
+    const reply = data?.choices?.[0]?.message?.content || 'Maaf kijiye, jawab nahi mil paaya.';
+    conversationHistory.push({role:'assistant', content:reply});
+    transcriptEl.innerHTML += `<br><span class="ai">${reply}</span>`;
+    saveMemory(userText, reply);
+    speak(reply);
+  }catch(e){
+    transcriptEl.innerHTML += `<br><span class="denied">Connection error: ${e.message||e}. Dobara try karo.</span>`;
+    setStatus('STANDBY — SAY "JARVIS"'); setThinking(false);
+  }
+}
+
+const voicePanel = document.getElementById('voicePanel');
+const voiceSelect = document.getElementById('voiceSelect');
+const voiceTestStatus = document.getElementById('voiceTestStatus');
+
+const VALID_TTS_VOICES = ['onyx','echo','fable','nova','alloy','shimmer'];
+function getSelectedTTSVoice(){
+  const saved = localStorage.getItem('jarvis-tts-voice');
+  if(saved && VALID_TTS_VOICES.includes(saved)) return saved;
+  return 'onyx';
+}
+voiceSelect.value = getSelectedTTSVoice();
+
+document.getElementById('voicePickBtn').onclick = ()=>{
+  voiceSelect.value = getSelectedTTSVoice();
+  voicePanel.classList.remove('hidden');
+};
+
+// ---------- IMAGE: generate + upload/edit ----------
+const imagePanel = document.getElementById('imagePanel');
+const tabGenBtn = document.getElementById('tabGenBtn');
+const tabEditBtn = document.getElementById('tabEditBtn');
+const genSection = document.getElementById('genSection');
+const editSection = document.getElementById('editSection');
+
+document.getElementById('imageBtn').onclick = ()=> imagePanel.classList.remove('hidden');
+document.getElementById('closeImagePanel').onclick = ()=> imagePanel.classList.add('hidden');
+
+tabGenBtn.onclick = ()=>{
+  genSection.style.display='block'; editSection.style.display='none';
+  tabGenBtn.style.opacity='1'; tabEditBtn.style.opacity='0.5';
+};
+tabEditBtn.onclick = ()=>{
+  genSection.style.display='none'; editSection.style.display='block';
+  tabGenBtn.style.opacity='0.5'; tabEditBtn.style.opacity='1';
+};
+
+// ---- generate image via free Pollinations.ai (no key, no signup) ----
+async function generateImage(prompt, targetEl, statusEl){
+  if(statusEl) statusEl.textContent = '🎨 Ban raha hai...';
+  try{
+    const seed = Math.floor(Math.random()*100000);
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+    const imgEl = new Image();
+    imgEl.crossOrigin = 'anonymous';
+    imgEl.style.maxWidth = '100%';
+    imgEl.style.borderRadius = '8px';
+    await new Promise((resolve, reject)=>{
+      imgEl.onload = resolve;
+      imgEl.onerror = ()=>reject(new Error('Image load fail hui, dobara try karo.'));
+      imgEl.src = url;
+    });
+    if(statusEl) statusEl.textContent = '✅ Ban gaya!';
+    targetEl.innerHTML = '';
+    targetEl.appendChild(imgEl);
+    return imgEl;
+  }catch(e){
+    if(statusEl) statusEl.textContent = 'Error: '+(e.message||e);
+    return null;
+  }
+}
+
+document.getElementById('genImgBtn').onclick = ()=>{
+  const prompt = document.getElementById('imgPromptInput').value.trim();
+  if(!prompt) return;
+  generateImage(prompt, document.getElementById('genImgResult'), document.getElementById('genImgStatus'));
+};
+
+// voice-triggered image generation: "image/photo/picture bana(o) <description>"
+function checkImageGenIntent(text){
+  const m = text.match(/(?:image|photo|picture|tasveer)\s*(?:bana|banao|bana do|generate)\s*(?:ka|ki|of)?\s*(.*)/i);
+  if(m){
+    const desc = (m[1] || text).trim() || text;
+    transcriptEl.innerHTML += `<br><span class="ai">🎨 Image bana raha hoon: "${desc}"...</span>`;
+    const holder = document.createElement('div');
+    holder.style.marginTop = '10px';
+    transcriptEl.appendChild(holder);
+    generateImage(desc, holder, null);
+    return true;
+  }
+  return false;
+}
+
+// ---- upload + edit ----
+const imgUploadInput = document.getElementById('imgUploadInput');
+const editCanvas = document.getElementById('editCanvas');
+const editControls = document.getElementById('editControls');
+const ctx = editCanvas.getContext('2d');
+let originalImg = null;
+let rotation = 0;
+
+imgUploadInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      originalImg = img;
+      rotation = 0;
+      drawCanvas();
+      editCanvas.style.display = 'block';
+      editControls.style.display = 'block';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function drawCanvas(){
+  if(!originalImg) return;
+  const b = document.getElementById('brightnessSlider').value;
+  const c = document.getElementById('contrastSlider').value;
+  const gray = editCanvas.dataset.gray === '1';
+  const swapDims = rotation % 180 !== 0;
+  editCanvas.width = swapDims ? originalImg.height : originalImg.width;
+  editCanvas.height = swapDims ? originalImg.width : originalImg.height;
+  ctx.save();
+  ctx.translate(editCanvas.width/2, editCanvas.height/2);
+  ctx.rotate(rotation*Math.PI/180);
+  ctx.filter = `brightness(${b}%) contrast(${c}%) ${gray?'grayscale(100%)':''}`;
+  ctx.drawImage(originalImg, -originalImg.width/2, -originalImg.height/2);
+  ctx.restore();
+}
+
+document.getElementById('brightnessSlider').oninput = drawCanvas;
+document.getElementById('contrastSlider').oninput = drawCanvas;
+document.getElementById('grayscaleBtn').onclick = ()=>{
+  editCanvas.dataset.gray = editCanvas.dataset.gray === '1' ? '0' : '1';
+  drawCanvas();
+};
+document.getElementById('rotateBtn').onclick = ()=>{ rotation = (rotation+90)%360; drawCanvas(); };
+document.getElementById('resetEditBtn').onclick = ()=>{
+  rotation = 0; editCanvas.dataset.gray = '0';
+  document.getElementById('brightnessSlider').value = 100;
+  document.getElementById('contrastSlider').value = 100;
+  drawCanvas();
+};
+document.getElementById('downloadEditBtn').onclick = ()=>{
+  const link = document.createElement('a');
+  link.download = 'jarvis-edited-image.png';
+  link.href = editCanvas.toDataURL('image/png');
+  link.click();
+};
+async function playTTS(url){
+  let resp;
+  try{
+    resp = await fetch(url);
+  }catch(e){
+    throw new Error('Network error — internet check karo.');
+  }
+  if(!resp.ok){
+    throw new Error(`Voice service error (status ${resp.status})`);
+  }
+  const blob = await resp.blob();
+  if(!blob || blob.size < 100){
+    throw new Error('Voice service ne khaali response diya, dobara try karo.');
+  }
+  const blobUrl = URL.createObjectURL(blob);
+  return new Promise((resolve, reject)=>{
+    const audio = new Audio(blobUrl);
+    audio.onended = ()=>{ URL.revokeObjectURL(blobUrl); resolve(); };
+    audio.onerror = ()=>{ URL.revokeObjectURL(blobUrl); reject(new Error('Audio playback fail hui.')); };
+    audio.play().catch(reject);
+  });
+}
+
+document.getElementById('testVoiceBtn').onclick = async ()=>{
+  voiceTestStatus.textContent = '🔊 Loading...';
+  try{
+    const text = 'Namaste, main Jarvis hoon. Yeh meri awaaz hai.';
+    const url = `https://text.pollinations.ai/${encodeURIComponent(text)}?model=openai-audio&voice=${voiceSelect.value}`;
+    await playTTS(url);
+    voiceTestStatus.textContent = '✅ Done';
+  }catch(e){
+    voiceTestStatus.textContent = 'Error: '+(e.message||e);
+  }
+};
+document.getElementById('saveVoiceBtn').onclick = ()=>{
+  localStorage.setItem('jarvis-tts-voice', voiceSelect.value);
+  voicePanel.classList.add('hidden');
+};
+
+async function speak(text){
+  setStatus('SPEAKING...');
+  try{
+    const url = `https://text.pollinations.ai/${encodeURIComponent(text)}?model=openai-audio&voice=${getSelectedTTSVoice()}`;
+    await playTTS(url);
+    setStatus('STANDBY — SAY "JARVIS"'); setThinking(false);
+  }catch(e){
+    console.error('Pollinations TTS failed, falling back to browser voice:', e);
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.97; utter.pitch = 0.75;
+    utter.onend = ()=>{ setStatus('STANDBY — SAY "JARVIS"'); setThinking(false); };
+    speechSynthesis.speak(utter);
+  }
+}
+
+function startWakeListener(){
+  if(!SpeechRecognitionCtor) return;
+  wakeRecognition = new SpeechRecognitionCtor();
+  wakeRecognition.continuous = true; wakeRecognition.interimResults = true; wakeRecognition.lang='hi-IN';
+  wakeRecognition.onresult = (event)=>{
+    const last = event.results[event.results.length-1];
+    const text = last[0].transcript.toLowerCase();
+    if(text.includes('jarvis') && !micBtn.classList.contains('active')){
+      wakeRecognition.stop(); startListening();
+    }
+  };
+  wakeRecognition.onend = ()=>{ if(!micBtn.classList.contains('active')){ try{wakeRecognition.start();}catch(e){} } };
+  try{ wakeRecognition.start(); }catch(e){}
+}
+// wake listener is started explicitly after enrollment completes (see loadAll and enrollBtn handler)
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
